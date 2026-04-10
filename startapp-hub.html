@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StartApp Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --border: #E2DDD6;
+    --border-strong: #C8C1B8;
+    --text: #1A1714;
+    --text-muted: #7A746D;
+    --text-faint: #ADA89F;
+    --accent: #C84B2F;
+    --accent-bg: #FDF0ED;
+    --teal: #1D6B5F;
+    --teal-bg: #EAF5F2;
+    --amber: #B86A0A;
+    --amber-bg: #FDF4E7;
+    --blue: #1E4FA3;
+    --blue-bg: #EBF0FA;
+    --purple: #5B3CA8;
+    --purple-bg: #F0ECFA;
+    --radius: 10px;
+    --radius-lg: 16px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 4px 12px rgba(0,0,0,0.04);
+    --shadow-lg: 0 2px 8px rgba(0,0,0,0.08), 0 12px 32px rgba(0,0,0,0.07);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, .display { font-family: 'Syne', sans-serif; }
+
+  /* ─── NAV ─── */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .nav-brand {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-brand span {
+    width: 28px; height: 28px;
+    background: var(--accent);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    font-size: 14px;
+  }
+
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+
+  #nav-user {
+    font-size: 13px;
+    color: var(--text-muted);
+    background: var(--bg);
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    display: none;
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: var(--bg); border-color: var(--border-strong); }
+
+  .btn-accent {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-accent:hover { background: #A83B22; border-color: #A83B22; }
+
+  .btn-ghost {
+    border-color: transparent;
+    background: transparent;
+  }
+  .btn-ghost:hover { background: var(--bg); border-color: var(--border); }
+
+  .btn-sm { font-size: 12.5px; padding: 6px 12px; }
+
+  /* ─── PAGES ─── */
+  .page { display: none; animation: fadeUp 0.25s ease forwards; }
+  .page.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    padding: 64px 32px 40px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .hero h1 {
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  .hero p {
+    font-size: 16px;
+    color: var(--text-muted);
+    max-width: 480px;
+  }
+
+  /* ─── GRID ─── */
+  .section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 32px 64px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  /* ─── PROJECT CARD ─── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--card-accent, var(--accent));
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: var(--border-strong); }
+  .card:hover::before { opacity: 1; }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .card-avatar {
+    width: 44px; height: 44px;
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .card-meta h3 {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+    margin-bottom: 2px;
+  }
+
+  .card-meta p {
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .card-desc {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 16px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  .card-date {
+    font-size: 12px;
+    color: var(--text-faint);
+  }
+
+  /* ─── DETAIL PAGE ─── */
+  .detail-wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 32px;
+  }
+
+  .detail-hero {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .detail-avatar {
+    width: 64px; height: 64px;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .detail-avatar h2 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 4px;
+  }
+
+  .detail-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .detail-block-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 8px;
+  }
+
+  .detail-block p {
+    font-size: 14.5px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  /* ─── LOGIN ─── */
+  .login-wrap {
+    max-width: 420px;
+    margin: 60px auto;
+    padding: 0 24px;
+  }
+
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .login-card h2 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    margin-bottom: 4px;
+  }
+
+  .login-card .sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+
+  /* ─── FORM ─── */
+  .form-wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 32px;
+  }
+
+  .form-wrap h2 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    margin-bottom: 4px;
+  }
+
+  .form-wrap .sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  label .req { color: var(--accent); margin-left: 2px; }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  textarea {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14.5px;
+    padding: 10px 13px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+  }
+
+  input:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(200, 75, 47, 0.1);
+    background: var(--surface);
+  }
+
+  textarea { resize: vertical; line-height: 1.6; }
+
+  .form-actions { display: flex; gap: 10px; margin-top: 24px; }
+
+  .error-msg {
+    color: var(--accent);
+    font-size: 13px;
+    margin-top: 10px;
+    display: none;
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--text-faint);
+    margin-top: 18px;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* ─── EMPTY STATE ─── */
+  .empty {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--text-faint);
+  }
+
+  .empty p { font-size: 15px; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 600px) {
+    nav { padding: 0 16px; }
+    .hero, .section { padding-left: 16px; padding-right: 16px; }
+    .detail-wrap, .form-wrap, .login-wrap { padding: 20px 16px; }
+    .hero { padding-top: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── NAV ─── -->
+<nav>
+  <div class="nav-brand">
+    <span>🚀</span>
+    StartApp Hub
+  </div>
+  <div class="nav-right">
+    <span id="nav-user"></span>
+    <button class="btn btn-sm btn-ghost" id="btn-upload" onclick="showPage('upload')" style="display:none;">+ Subir proyecto</button>
+    <button class="btn btn-sm btn-accent" id="btn-login" onclick="showPage('login')">Iniciar sesión</button>
+    <button class="btn btn-sm btn-ghost" id="btn-logout" onclick="doLogout()" style="display:none;">Salir</button>
+  </div>
+</nav>
+
+<!-- ─── HOME ─── -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <p class="hero-eyebrow">Directorio de emprendimiento</p>
+    <h1>Descubre las<br/>próximas grandes ideas</h1>
+    <p>Explora proyectos de startups reales: sus propuestas, finanzas y proyecciones de crecimiento.</p>
+  </div>
+  <div class="section">
+    <div class="section-header">
+      <span class="section-title">Todos los proyectos</span>
+      <span id="project-count" style="font-size:13px; color:var(--text-faint);"></span>
+    </div>
+    <div class="projects-grid" id="projects-grid"></div>
+  </div>
+</div>
+
+<!-- ─── DETAIL ─── -->
+<div id="page-detail" class="page">
+  <div class="detail-wrap">
+    <button class="btn btn-ghost btn-sm" onclick="showPage('home')" style="margin-bottom:24px;">← Volver</button>
+    <div id="detail-content"></div>
+  </div>
+</div>
+
+<!-- ─── LOGIN ─── -->
+<div id="page-login" class="page">
+  <div class="login-wrap">
+    <div class="login-card">
+      <h2>Iniciar sesión</h2>
+      <p class="sub">Accede para publicar tu startup en el directorio.</p>
+      <div class="form-group">
+        <label>Correo electrónico</label>
+        <input type="email" id="login-email" placeholder="tu@email.com" />
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" id="login-pass" placeholder="••••••••" />
+      </div>
+      <button class="btn btn-accent" onclick="doLogin()" style="width:100%; padding:11px; font-size:15px;">Entrar</button>
+      <p class="error-msg" id="login-error">Credenciales incorrectas. Intenta de nuevo.</p>
+      <p class="hint">Demo: ingresa cualquier email válido y la contraseña <strong>1234</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ─── UPLOAD ─── -->
+<div id="page-upload" class="page">
+  <div class="form-wrap">
+    <h2>Subir mi proyecto</h2>
+    <p class="sub">Comparte tu startup con la comunidad. Los campos marcados con <span style="color:var(--accent)">*</span> son obligatorios.</p>
+
+    <div class="form-group">
+      <label>Nombre del Start App <span class="req">*</span></label>
+      <input type="text" id="f-name" placeholder="Ej: EcoTrack, MedLink, FoodLoop..." />
+    </div>
+    <div class="form-group">
+      <label>Descripción <span class="req">*</span></label>
+      <textarea id="f-desc" rows="4" placeholder="¿Qué problema resuelve? ¿A quién está dirigido? ¿Cuál es tu propuesta de valor única?"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Nombre del creador <span class="req">*</span></label>
+      <input type="text" id="f-creator" placeholder="Tu nombre completo" />
+    </div>
+    <div class="form-group">
+      <label>Estados financieros</label>
+      <textarea id="f-finance" rows="3" placeholder="Ingresos actuales, costos de operación, flujo de caja, punto de equilibrio..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Proyecciones de ventas</label>
+      <textarea id="f-sales" rows="3" placeholder="Estimación de ingresos para los próximos 1, 2 y 3 años..."></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-accent" onclick="submitProject()" style="padding:10px 24px;">Publicar proyecto</button>
+      <button class="btn" onclick="showPage('home')">Cancelar</button>
+    </div>
+    <p class="error-msg" id="upload-error">Por favor completa los campos obligatorios (nombre, descripción y creador).</p>
+  </div>
+</div>
+
+<script>
+  const COLORS = [
+    { key:'red',    accent:'#C84B2F', bg:'#FDF0ED', text:'#C84B2F' },
+    { key:'teal',   accent:'#1D6B5F', bg:'#EAF5F2', text:'#1D6B5F' },
+    { key:'blue',   accent:'#1E4FA3', bg:'#EBF0FA', text:'#1E4FA3' },
+    { key:'amber',  accent:'#B86A0A', bg:'#FDF4E7', text:'#B86A0A' },
+    { key:'purple', accent:'#5B3CA8', bg:'#F0ECFA', text:'#5B3CA8' },
+  ];
+
+  let currentUser = null;
+  let nextId = 4;
+  let projects = [
+    { id:1, name:'EcoTrack', desc:'Plataforma de monitoreo de huella de carbono para PyMEs latinoamericanas. Conecta sensores IoT con dashboards en tiempo real para que las empresas midan, comprendan y reduzcan su impacto ambiental.', creator:'Ana Pérez', finance:'Ingresos Q1: $12,000 USD | Costos fijos: $4,500/mes | Flujo de caja positivo desde el mes 8 de operación.', sales:'Año 1: $80,000 | Año 2: $210,000 | Año 3: $480,000', color:1, date:'Mar 2025' },
+    { id:2, name:'MedLink', desc:'Red de telemedicina rural que conecta a pacientes en zonas remotas de Bolivia y Perú con médicos especialistas certificados, a través de una app móvil funciona con baja conectividad.', creator:'Carlos Vega', finance:'Pre-revenue. Ronda seed de $300k cerrada en enero. Burn rate actual: $18,000/mes.', sales:'Año 1: $40,000 | Año 2: $150,000 | Año 3: $520,000', color:2, date:'Ene 2025' },
+    { id:3, name:'FoodLoop', desc:'Marketplace B2B para redistribuir excedentes de alimentos entre restaurantes, supermercados y bancos de comida. Reduce el desperdicio y genera ingresos adicionales para los proveedores.', creator:'Sofía Ríos', finance:'GMV mensual: $65,000 | Comisión del 8% | Ingresos netos: $5,200/mes actualmente.', sales:'Año 1: $120,000 | Año 2: $380,000 | Año 3: $900,000', color:3, date:'Feb 2025' },
+  ];
+
+  function getColor(idx) {
+    return COLORS[idx % COLORS.length];
+  }
+
+  function showPage(p) {
+    document.querySelectorAll('.page').forEach(x => {
+      x.classList.remove('active');
+    });
+    const el = document.getElementById('page-' + p);
+    el.classList.add('active');
+    if (p === 'home') renderProjects();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderProjects() {
+    const grid = document.getElementById('projects-grid');
+    const count = document.getElementById('project-count');
+    count.textContent = projects.length + ' proyecto' + (projects.length !== 1 ? 's' : '');
+
+    if (projects.length === 0) {
+      grid.innerHTML = '<div class="empty" style="grid-column:1/-1;"><p>Aún no hay proyectos. ¡Sé el primero en publicar el tuyo!</p></div>';
+      return;
+    }
+
+    grid.innerHTML = projects.map(p => {
+      const c = getColor(p.color);
+      return `
+        <div class="card" onclick="showDetail(${p.id})" style="--card-accent:${c.accent}">
+          <div class="card-header">
+            <div class="card-avatar" style="background:${c.bg}; color:${c.text};">${p.name[0]}</div>
+            <div class="card-meta">
+              <h3>${p.name}</h3>
+              <p>por ${p.creator}</p>
+            </div>
+          </div>
+          <p class="card-desc">${p.desc}</p>
+          <div class="card-footer">
+            <span class="badge" style="background:${c.bg}; color:${c.text};">Startup</span>
+            <span class="card-date">${p.date}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function showDetail(id) {
+    const p = projects.find(x => x.id === id);
+    if (!p) return;
+    const c = getColor(p.color);
+
+    document.getElementById('detail-content').innerHTML = `
+      <div class="detail-hero">
+        <div class="detail-avatar" style="background:${c.bg}; color:${c.text};">${p.name[0]}</div>
+        <div>
+          <h2>${p.name}</h2>
+          <p style="font-size:14px; color:var(--text-muted);">Creado por <strong>${p.creator}</strong> · ${p.date}</p>
+        </div>
+      </div>
+
+      <div class="detail-block">
+        <p class="detail-block-label">Descripción</p>
+        <p>${p.desc}</p>
+      </div>
+
+      <div class="detail-block">
+        <p class="detail-block-label">Estados financieros</p>
+        <p>${p.finance || '<em style="color:var(--text-faint)">No proporcionado</em>'}</p>
+      </div>
+
+      <div class="detail-block">
+        <p class="detail-block-label">Proyecciones de ventas</p>
+        <p>${p.sales || '<em style="color:var(--text-faint)">No proporcionado</em>'}</p>
+      </div>
+    `;
+
+    showPage('detail');
+  }
+
+  function doLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const pass  = document.getElementById('login-pass').value;
+    const err   = document.getElementById('login-error');
+
+    if (!email.includes('@') || pass !== '1234') {
+      err.style.display = 'block';
+      return;
+    }
+
+    err.style.display = 'none';
+    currentUser = email;
+
+    document.getElementById('nav-user').textContent = email;
+    document.getElementById('nav-user').style.display = 'inline';
+    document.getElementById('btn-login').style.display = 'none';
+    document.getElementById('btn-logout').style.display = 'inline';
+    document.getElementById('btn-upload').style.display = 'inline';
+
+    showPage('home');
+  }
+
+  function doLogout() {
+    currentUser = null;
+    document.getElementById('nav-user').style.display = 'none';
+    document.getElementById('btn-login').style.display = 'inline';
+    document.getElementById('btn-logout').style.display = 'none';
+    document.getElementById('btn-upload').style.display = 'none';
+    showPage('home');
+  }
+
+  function submitProject() {
+    const name    = document.getElementById('f-name').value.trim();
+    const desc    = document.getElementById('f-desc').value.trim();
+    const creator = document.getElementById('f-creator').value.trim();
+    const finance = document.getElementById('f-finance').value.trim();
+    const sales   = document.getElementById('f-sales').value.trim();
+    const err     = document.getElementById('upload-error');
+
+    if (!name || !desc || !creator) {
+      err.style.display = 'block';
+      return;
+    }
+
+    err.style.display = 'none';
+
+    const now = new Date();
+    const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+    const date = months[now.getMonth()] + ' ' + now.getFullYear();
+
+    projects.unshift({
+      id: nextId++,
+      name, desc, creator, finance, sales,
+      color: Math.floor(Math.random() * COLORS.length),
+      date
+    });
+
+    ['f-name','f-desc','f-creator','f-finance','f-sales'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+
+    showPage('home');
+  }
+
+  renderProjects();
+</script>
+</body>
+</html>
